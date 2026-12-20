@@ -1,4 +1,7 @@
-
+{
+  "name": "woreta-bot",
+  "main": "index.js",
+  "compatibility_date": "2026-12-01",
   "vars": {
     "ADMIN_ID": "8874739322"
   },
@@ -8,4 +11,4 @@
       "id": "ca5aea0fb11e4c31a41a275bde52fcf0"
     }
   ]
-
+}
