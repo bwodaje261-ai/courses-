@@ -110,3 +110,52 @@ export default {
         callback_data: "pay_info"
       }]
     ];
+
+        async function askGemini(promptText) {
+      const res = await fetch(AI_URL, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          contents: [{
+            parts: [{ text: promptText }]
+          }]
+        })
+      });
+      const data = await res.json();
+      return data.candidates?.[0]?.content
+        ?.parts?.[0]?.text || "";
+    }
+
+    async function generateQuestion(sub, year) {
+      const prompt =
+        "Generate 1 authentic Ethiopian Grade 12 " +
+        "Entrance Exam MCQ for " + sub + " from " +
+        year + " E.C. (2008-2018 E.C. curriculum). " +
+        "Return ONLY valid JSON without markdown:\n" +
+        '{"question":"...","A":"...","B":"...",' +
+        '"C":"...","D":"...","answer":"A",' +
+        '"explanation":"Explain why the right ' +
+        'answer is correct AND why each of the ' +
+        'other 3 options is wrong."}';
+
+      const raw = await askGemini(prompt);
+      const clean = raw
+        .replace(/```json|```/g, "")
+        .trim();
+      return JSON.parse(clean);
+    }
+
+    async function verifyReceipt(text, hasPhoto) {
+      if (hasPhoto) return true;
+      const prompt =
+        "Is this a valid Ethiopian bank or " +
+        "Telebirr payment receipt for at least " +
+        "100 ETB (Telebirr, CBE, BOA, " +
+        "Berhan Wodaje, TXN ID)? " +
+        "Reply ONLY YES or NO. Text: " + text;
+
+      const reply = await askGemini(prompt);
+      return reply.toUpperCase().includes("YES");
+    }
