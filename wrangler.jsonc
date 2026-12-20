@@ -1,6 +1,11 @@
-{
-  "name": "courses",
-  "main": "index.js",
-  "compatibility_date": "2026-12-18"
-}
+
+  "vars": {
+    "ADMIN_ID": "8874739322"
+  },
+  "kv_namespaces": [
+    {
+      "binding": "BOT_KV",
+      "id": "ca5aea0fb11e4c31a41a275bde52fcf0"
+    }
+  ]
 
