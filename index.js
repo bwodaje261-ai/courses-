@@ -32,3 +32,81 @@ export default {
       "📌 **ማሳሰቢያ**: **100 ብር** ከከፈሉ በኋላ " +
       "**የደረሰኙን ፎቶ** ወይም **የትራንዛክሽን ቁጥሩን** " +
       "እዚህ ይላኩ። ሲስተሙ ወዲያውኑ ይከፍትልዎታል!";
+
+        async function getUser(chatId) {
+      const key = "user_" + chatId;
+      let user = await env.BOT_KV.get(key, {
+        type: "json"
+      });
+      if (!user) {
+        user = {
+          paid: false,
+          freeUsed: 0,
+          qNum: 0,
+          correct: 0,
+          currentAnswer: "",
+          currentExp: ""
+        };
+        await env.BOT_KV.put(
+          key,
+          JSON.stringify(user)
+        );
+        const rawTotal = await env.BOT_KV.get(
+          "total_users"
+        );
+        const total = parseInt(rawTotal || "0");
+        await env.BOT_KV.put(
+          "total_users",
+          (total + 1).toString()
+        );
+      }
+      return user;
+    }
+
+    async function saveUser(chatId, data) {
+      await env.BOT_KV.put(
+        "user_" + chatId,
+        JSON.stringify(data)
+      );
+    }
+
+    async function sendMsg(chatId, text, kb = null) {
+      const body = {
+        chat_id: chatId,
+        text: text,
+        parse_mode: "Markdown"
+      };
+      if (kb) {
+        body.reply_markup = {
+          inline_keyboard: kb
+        };
+      }
+      await fetch(TG_URL + "/sendMessage", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify(body)
+      });
+    }
+
+    const mainMenu = [
+      [{
+        text: "📝 ጥያቄ መለማመድ ጀምር (2008-2018)",
+        callback_data: "start_exam"
+      }],
+      [
+        {
+          text: "📊 ውጤቴን አሳይ (%)",
+          callback_data: "my_score"
+        },
+        {
+          text: "👥 የተጠቃሚ ብዛት",
+          callback_data: "stats"
+        }
+      ],
+      [{
+        text: "💳 ክፍያ መፈጸሚያ & መክፈቻ (100 ብር)",
+        callback_data: "pay_info"
+      }]
+    ];
