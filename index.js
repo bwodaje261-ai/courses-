@@ -21,9 +21,8 @@ export default {
       "v1beta/models",
       "gemini-3.5-flash-lite:generateContent"
     ].join("/");
-
     const AI_URL = AI_BASE + "?key=" + GEMINI_KEY;
-
+ 
     const PAYMENT_INFO =
       "💳 **የክፍያ አማራጮች (100 ብር ብቻ)**\n\n" +
       "በ **Telebirr**: `0907075069`\n" +
