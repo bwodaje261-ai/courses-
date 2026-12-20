@@ -159,3 +159,80 @@ export default {
       const reply = await askGemini(prompt);
       return reply.toUpperCase().includes("YES");
     }
+
+        if (update.message) {
+      const msg = update.message;
+      const chatId = msg.chat.id;
+      const text = msg.text || "";
+      const hasPhoto = Boolean(msg.photo);
+      const user = await getUser(chatId);
+
+      if (text === "/start") {
+        const welcome =
+          "👋 **እንኳን ወደ 12ኛ ክፍል Entrance " +
+          "መለማመጃ ቦት በደህና መጡ!**\n\n" +
+          "ከ2008 - 2018 ዓ/ም ያሉ ጥያቄዎችን " +
+          "ከነሙሉ ማብራሪያቸው ይለማመዱ።\n" +
+          "🎁 መጀመሪያ **5 ጥያቄዎችን በነፃ** " +
+          "መስራት ይችላሉ!";
+        await sendMsg(chatId, welcome, mainMenu);
+        return new Response("OK");
+      }
+
+      if (!user.paid && (hasPhoto || text.length > 8)) {
+        const ok = await verifyReceipt(text, hasPhoto);
+        if (ok) {
+          user.paid = true;
+          await saveUser(chatId, user);
+          if (ADMIN_ID) {
+            const info = hasPhoto ? "የደረሰኝ ፎቶ" : text;
+            const alert =
+              "💰 አዲስ 100 ብር ክፍያ ተፈጽሟል!\n" +
+              "ተጠቃሚ ID: `" + chatId + "`\n" +
+              "መረጃ: " + info;
+            await sendMsg(ADMIN_ID, alert);
+          }
+          const doneMsg =
+            "✅ **ክፍያዎ በተሳካ ሁኔታ ተረጋግጧል!**\n\n" +
+            "አሁን ሁሉንም ጥያቄዎች እና የAI ጥያቄ " +
+            "መመለሻውን ያለገደብ መጠቀም ይችላሉ።";
+          await sendMsg(chatId, doneMsg, mainMenu);
+          return new Response("OK");
+        }
+      }
+
+      if (text && !text.startsWith("/")) {
+        if (!user.paid && user.freeUsed >= 5) {
+          const limitMsg =
+            "⚠️ **የነፃ 5 ጥያቄ ዕድልዎን ጨርሰዋል!**\n\n" +
+            "ሙሉ አገልግሎቱን ለመክፈት **100 ብር** ይፈጽሙ፦\n\n" +
+            PAYMENT_INFO;
+          await sendMsg(chatId, limitMsg, mainMenu);
+          return new Response("OK");
+        }
+
+        if (!user.paid) {
+          user.freeUsed += 1;
+          await saveUser(chatId, user);
+        }
+
+        const aiPrompt =
+          "You are an expert Ethiopian Grade 12 " +
+          "Entrance Exam tutor. Answer clearly. " +
+          "If multiple choice (A,B,C,D), explain " +
+          "why the right answer is correct AND why " +
+          "each wrong option is wrong. Question: " +
+          text;
+
+        const ans = await askGemini(aiPrompt);
+        const reply = ans ||
+          "ይቅርታ፣ ጥያቄውን መመለስ አልቻልኩም። እንደገና ይሞክሩ።";
+        const homeBtn = [[{
+          text: "🏠 ዋና ማውጫ",
+          callback_data: "home"
+        }]];
+        await sendMsg(chatId, reply, homeBtn);
+        return new Response("OK");
+      }
+    }
+
