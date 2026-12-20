@@ -19,8 +19,9 @@ export default {
       "https:/",
       "https://googleapis.com",
       "v1beta/models",
-      "gemini-2.5-flash:generateContent"
+      "gemini-3.5-flash-lite:generateContent"
     ].join("/");
+
     const AI_URL = AI_BASE + "?key=" + GEMINI_KEY;
 
     const PAYMENT_INFO =
