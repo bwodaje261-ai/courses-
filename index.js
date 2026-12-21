@@ -442,7 +442,6 @@ export default {
         return new Response("OK");
       }
     }
-
     return new Response("OK", { status: 200 });
   }
-};
+}
