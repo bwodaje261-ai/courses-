@@ -3,26 +3,22 @@ export default {
     if (request.method !== "POST") {
       return new Response("Bot OK!", { status: 200 });
     }
-
-    const update = await request.json();
+ const update = await request.json();
     const BOT_TOKEN = env.BOT_TOKEN;
     const GEMINI_KEY = env.GEMINI_API_KEY;
     const ADMIN_ID = env.ADMIN_ID;
-
-    const TG_URL = [
+   const TG_URL = [
       "https:/",
       "api.telegram.org",
       "bot" + BOT_TOKEN
     ].join("/");
-
-    const AI_BASE = [
+   const AI_BASE = [
       "https:/",
       "https://googleapis.com",
       "v1beta/models",
       "gemini-3.5-flash-lite:generateContent"
     ].join("/");
-    const AI_URL = AI_BASE + "?key=" + GEMINI_KEY;
- 
+    const AI_URL = AI_BASE + "?key=" + GEMINI_KEY; 
     const PAYMENT_INFO =
   "💳 *የክፍያ አማራጮች (100 ብር ብቻ)*\n\n" +
   "በ *Telebirr*: `0907075069`\n" +
@@ -33,7 +29,7 @@ export default {
   "*የደረሰኙን ፎቶ* ወይም *የትራንዛክሽን ቁጥሩን* " +
   "እዚህ ይላኩ። ሲስተሙ ወዲያውኑ ይከፍትልዎታል!";
 
-        async function getUser(chatId) {
+  async function getUser(chatId) {
       const key = "user_" + chatId;
       let user = await env.BOT_KV.get(key, {
         type: "json"
