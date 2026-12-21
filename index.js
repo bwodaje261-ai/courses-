@@ -11,16 +11,12 @@ export default {
     const ADMIN_ID = env.ADMIN_ID;
 
     const TG_URL = ["https:/", "api.telegram.org", "bot" + BOT_TOKEN].join("/");
+        const AI_HOST = "generativelanguage" + ".googleapis.com";
     const AI_URL =
-      [
-        "https:/",
-        "https://googleapis.com",
-        "v1beta/models",
-        "gemini-2.5-flash:generateContent"
-      ].join("/") +
-      "?key=" +
+      "https://" +
+      AI_HOST +
+      "/v1beta/models/gemini-2.5-flash:generateContent?key=" +
       GEMINI_KEY;
-
     const PAYMENT_INFO =
       "💳 *የክፍያ አማራጮች (100 ብር ብቻ)*\n\n" +
       "በ *Telebirr*: `0907075069`\n" +
