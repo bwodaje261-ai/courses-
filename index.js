@@ -165,13 +165,13 @@ export default {
       const hasPhoto = Boolean(msg.photo);
       const user = await getUser(chatId);
 
-      if (text === "/start") {
+    if (text === "/start") {
         const welcome =
-          "👋 **እንኳን ወደ 12ኛ ክፍል Entrance " +
-          "መለማመጃ ቦት በደህና መጡ!**\n\n" +
+          "👋 *እንኳን ወደ 12ኛ ክፍል Entrance " +
+          "መለማመጃ ቦት በደህና መጡ!*\n\n" +
           "ከ2008 - 2018 ዓ/ም ያሉ ጥያቄዎችን " +
           "ከነሙሉ ማብራሪያቸው ይለማመዱ።\n" +
-          "🎁 መጀመሪያ **5 ጥያቄዎችን በነፃ** " +
+          "🎁 መጀመሪያ *5 ጥያቄዎችን በነፃ* " +
           "መስራት ይችላሉ!";
         await sendMsg(chatId, welcome, mainMenu);
         return new Response("OK");
@@ -191,12 +191,11 @@ export default {
             await sendMsg(ADMIN_ID, alert);
           }
           const doneMsg =
-            "✅ **ክፍያዎ በተሳካ ሁኔታ ተረጋግጧል!**\n\n" +
+            "✅ *ክፍያዎ በተሳካ ሁኔታ ተረጋግጧል!*\n\n" +
             "አሁን ሁሉንም ጥያቄዎች እና የAI ጥያቄ " +
             "መመለሻውን ያለገደብ መጠቀም ይችላሉ።";
           await sendMsg(chatId, doneMsg, mainMenu);
           return new Response("OK");
-
         } else {
           await sendMsg(
             chatId,
@@ -205,14 +204,13 @@ export default {
           );
           return new Response("OK");
         }
-        }
       }
 
       if (text && !text.startsWith("/")) {
         if (!user.paid && user.freeUsed >= 5) {
           const limitMsg =
-            "⚠️ **የነፃ 5 ጥያቄ ዕድልዎን ጨርሰዋል!**\n\n" +
-            "ሙሉ አገልግሎቱን ለመክፈት **100 ብር** ይፈጽሙ፦\n\n" +
+            "⚠️ *የነፃ 5 ጥያቄ ዕድልዎን ጨርሰዋል!*\n\n" +
+            "ሙሉ አገልግሎቱን ለመክፈት *100 ብር* ይፈጽሙ፦\n\n" +
             PAYMENT_INFO;
           await sendMsg(chatId, limitMsg, mainMenu);
           return new Response("OK");
