@@ -366,14 +366,14 @@ export default {
           user.currentExp = q.explanation;
           await saveUser(chatId, user);
 
-          const qText =
-            "📌 **ጥያቄ #" + user.qNum + "** | " +
-            "📚 **" + sub + "** (" + yr + " ዓ/ም)\n\n" +
+        const qText =
+            "📌 *ጥያቄ #" + user.qNum + "* | " +
+            "📚 *" + sub + "* (" + yr + " ዓ/ም)\n\n" +
             q.question + "\n\n" +
-            "**A)** " + q.A + "\n" +
-            "**B)** " + q.B + "\n" +
-            "**C)** " + q.C + "\n" +
-            "**D)** " + q.D;
+            "*A)* " + q.A + "\n" +
+            "*B)* " + q.B + "\n" +
+            "*C)* " + q.C + "\n" +
+            "*D)* " + q.D;
 
           const ansKb = [
             [
@@ -397,7 +397,7 @@ export default {
           await sendMsg(
             chatId,
             "⚠️ ጥያቄውን በማምጣት ላይ መቆራረጥ አጋጥሟል። " +
-            "**Next** የሚለውን እንደገና ይጫኑ።",
+            "*Next* የሚለውን እንደገና ይጫኑ።",
             errKb
           );
         }
@@ -416,19 +416,19 @@ export default {
             )
           : 0;
         const status = right
-          ? "✅ **ትክክል ነው! (መልሱ " +
-            user.currentAnswer + " ነው)**"
-          : "❌ **ተሳስተዋል!** የመረጡት **" +
-            chosen + "** ነው፤ ትክክለኛው **" +
-            user.currentAnswer + "** ነው።";
+          ? "✅ *ትክክል ነው! (መልሱ " +
+            user.currentAnswer + " ነው)*"
+          : "❌ *ተሳስተዋል!* የመረጡት *" +
+            chosen + "* ነው፤ ትክክለኛው *" +
+            user.currentAnswer + "* ነው።";
 
         const feedback =
           status + "\n\n" +
-          "💡 **የሁሉም ምርጫዎች ማብራሪያ፦**\n" +
+          "💡 *የሁሉም ምርጫዎች ማብራሪያ፦*\n" +
           user.currentExp + "\n\n" +
-          "📊 **የአሁኑ ውጤትዎ፦** " +
+          "📊 *የአሁኑ ውጤትዎ፦* " +
           user.correct + "/" + user.qNum +
-          " (**" + pct + "%**)";
+          " (*" + pct + "%*)";
 
         const nextKb = [
           [{
