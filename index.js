@@ -268,10 +268,10 @@ export default {
         callback_data: "home"
       }]];
 
-      if (data === "home") {
+   if (data === "home") {
         await sendMsg(
           chatId,
-          "🏠 **ዋና ማውጫ** — የሚፈልጉትን ይምረጡ፦",
+          "🏠 *ዋና ማውጫ* — የሚፈልጉትን ይምረጡ፦",
           mainMenu
         );
         return new Response("OK");
@@ -292,7 +292,7 @@ export default {
         ) || "1";
         await sendMsg(
           chatId,
-          "👥 **ጠቅላላ ተጠቃሚዎች፦** " +
+          "👥 *ጠቅላላ ተጠቃሚዎች፦* " +
           total + " ተማሪዎች",
           homeKb
         );
@@ -306,12 +306,12 @@ export default {
             )
           : 0;
         const scoreMsg =
-          "📊 **የእርስዎ የልምምድ ውጤት**\n\n" +
-          "✅ ትክክለኛ መልሶች፦ **" +
-          user.correct + "**\n" +
-          "📝 ጠቅላላ ጥያቄዎች፦ **" +
-          user.qNum + "**\n" +
-          "🏆 አጠቃላይ ውጤት፦ **" + pct + "%**";
+          "📊 *የእርስዎ የልምምድ ውጤት*\n\n" +
+          "✅ ትክክለኛ መልሶች፦ *" +
+          user.correct + "*\n" +
+          "📝 ጠቅላላ ጥያቄዎች፦ *" +
+          user.qNum + "*\n" +
+          "🏆 አጠቃላይ ውጤት፦ *" + pct + "%*";
         const scoreKb = [
           [{
             text: "➡️ ቀጥል (Next)",
@@ -332,13 +332,13 @@ export default {
       ) {
         if (!user.paid && user.freeUsed >= 5) {
           const stopMsg =
-            "⚠️ **የ5 ነፃ ጥያቄ ዕድልዎን ጨርሰዋል!**\n\n" +
-            "ለመቀጠል **100 ብር** ይፈጽሙ፦\n\n" +
+            "⚠️ *የ5 ነፃ ጥያቄ ዕድልዎን ጨርሰዋል!*\n\n" +
+            "ለመቀጠል *100 ብር* ይፈጽሙ፦\n\n" +
             PAYMENT_INFO;
           await sendMsg(chatId, stopMsg, mainMenu);
           return new Response("OK");
         }
-
+   
         const subs = [
           "Biology", "Chemistry", "Physics",
           "Mathematics", "English", "Geography",
