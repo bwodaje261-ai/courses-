@@ -196,6 +196,15 @@ export default {
             "መመለሻውን ያለገደብ መጠቀም ይችላሉ።";
           await sendMsg(chatId, doneMsg, mainMenu);
           return new Response("OK");
+
+        } else {
+          await sendMsg(
+            chatId,
+            "❌ የላኩት የደረሰኝ መረጃ ትክክል አይደለም። እባክዎ ትክክለኛ የ100 ብር ደረሰኝ ፎቶ ወይም የትራንዛክሽን ቁጥር ይላኩ።",
+            mainMenu
+          );
+          return new Response("OK");
+        }
         }
       }
 
