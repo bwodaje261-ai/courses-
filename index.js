@@ -140,13 +140,11 @@ export default {
         'answer is correct AND why each of the ' +
         'other 3 options is wrong."}';
 
-      const raw = await askGemini(prompt);
-      const clean = raw
-        .replace(/```json|```/g, "")
-        .trim();
-      return JSON.parse(clean);
-    }
-
+            const raw = await askGemini(prompt);
+      const match = raw.match(/\{[\s\S]*\}/);
+      if (!match) throw new Error("Invalid JSON");
+      return JSON.parse(match[0]);
+      
     async function verifyReceipt(text, hasPhoto) {
       if (hasPhoto) return true;
       const prompt =
