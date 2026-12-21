@@ -12,12 +12,14 @@ export default {
       "api.telegram.org",
       "bot" + BOT_TOKEN
     ].join("/");
-   const AI_BASE = [
+  
+  const AI_BASE = [
       "https:/",
       "https://googleapis.com",
       "v1beta/models",
       "gemini-3.5-flash-lite:generateContent"
     ].join("/");
+
     const AI_URL = AI_BASE + "?key=" + GEMINI_KEY; 
     const PAYMENT_INFO =
   "💳 *የክፍያ አማራጮች (100 ብር ብቻ)*\n\n" +
