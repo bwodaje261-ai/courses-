@@ -230,8 +230,11 @@ export default {
           text;
 
         const ans = await askGemini(aiPrompt);
-        const reply = ans ||
+        
+       const cleanAns = ans ? ans.replace(/\*\*/g, "*") : "";
+        const reply = cleanAns ||
           "ይቅርታ፣ ጥያቄውን መመለስ አልቻልኩም። እንደገና ይሞክሩ።";
+
         const homeBtn = [[{
           text: "🏠 ዋና ማውጫ",
           callback_data: "home"
