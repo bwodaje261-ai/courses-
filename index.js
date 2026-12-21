@@ -387,18 +387,19 @@ export default {
             ]
           ];
           await sendMsg(chatId, qText, ansKb);
-        } catch (err) {
+        
+      } catch (err) {
           const errKb = [[{
             text: "➡️ Next",
             callback_data: "next_q"
           }]];
           await sendMsg(
             chatId,
-            "⚠️ ጥያቄውን በማምጣት ላይ መቆራረጥ አጋጥሟል። " +
-            "*Next* የሚለውን እንደገና ይጫኑ።",
+            "⚠️ ስህተት ተፈጥሯል፦ " + err.message,
             errKb
           );
         }
+ 
         return new Response("OK");
       }
 
