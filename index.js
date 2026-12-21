@@ -1,4 +1,116 @@
-    if (update.callback_query) {
+    async function generateQuestion(sub, year) {
+      const noDollarRule =
+        sub === "Economics"
+          ? "Only use $ for money/currency amounts, never for math formulas."
+          : "NEVER use dollar signs ($) or LaTeX formatting. Write chemistry orbitals as plain letters like S, P, 1s2 (not $1s^2$) and math functions as f(x) (not $f(x)$).";
+
+      const prompt =
+        "Generate 1 authentic Ethiopian Grade 12 Entrance Exam MCQ for " +
+        sub +
+        " from " +
+        year +
+        " E.C. (2008-2018 E.C. curriculum). " +
+        noDollarRule +
+        " Return ONLY valid JSON without markdown:\n" +
+        '{"question":"...","A":"...","B":"...","C":"...","D":"...","answer":"A","explanation":"Solve any formula or calculation step-by-step clearly. Explain why the right answer is correct AND why each of the other 3 options is wrong."}';
+
+      const raw = await askGemini(prompt);
+      const match = raw.match(/\{[\s\S]*\}/);
+      if (!match) throw new Error("JSON አልተገኘም");
+      const parsed = JSON.parse(match[0]);
+
+      if (sub !== "Economics") {
+        parsed.question = parsed.question.replace(/\$/g, "");
+        parsed.A = parsed.A.replace(/\$/g, "");
+        parsed.B = parsed.B.replace(/\$/g, "");
+        parsed.C = parsed.C.replace(/\$/g, "");
+        parsed.D = parsed.D.replace(/\$/g, "");
+        parsed.explanation = parsed.explanation.replace(/\$/g, "");
+      }
+      return parsed;
+    }
+
+    async function verifyReceipt(text, hasPhoto) {
+      if (hasPhoto) return true;
+      const prompt =
+        "Is this a valid Ethiopian bank or Telebirr payment receipt for at least 100 ETB (Telebirr, CBE, BOA, Berhan Wodaje, TXN ID)? Reply ONLY YES or NO. Text: " +
+        text;
+      const reply = await askGemini(prompt);
+      return reply.toUpperCase().includes("YES");
+    }
+
+    if (update.message) {
+      const msg = update.message;
+      const chatId = msg.chat.id;
+      const text = msg.text || "";
+      const hasPhoto = Boolean(msg.photo);
+      const user = await getUser(chatId);
+
+      if (text === "/start") {
+        const welcome =
+          "👋 *እንኳን ወደ 12ኛ ክፍል Entrance መለማመጃ ቦት በደህና መጡ!*\n\n" +
+          "ከ2008 - 2018 ዓ/ም ያሉ ጥያቄዎችን ከነሙሉ ማብራሪያቸው ይለማመዱ።\n" +
+          "🎁 መጀመሪያ *5 ጥያቄዎችን በነፃ* መስራት ይችላሉ!";
+        await sendMsg(chatId, welcome, mainMenu);
+        return new Response("OK");
+      }
+
+      if (!user.paid && (hasPhoto || text.length > 8)) {
+        try {
+          const ok = await verifyReceipt(text, hasPhoto);
+          if (ok) {
+            user.paid = true;
+            await saveUser(chatId, user);
+            if (ADMIN_ID) {
+              const info = hasPhoto ? "የደረሰኝ ፎቶ" : text;
+              const alert =
+                "💰 አዲስ 100 ብር ክፍያ ተፈጽሟል!\n" +
+                "ተጠቃሚ ID: `" + chatId + "`\n" +
+                "መረጃ: " + info;
+              await sendMsg(ADMIN_ID, alert);
+            }
+            const doneMsg =
+              "✅ *ክፍያዎ በተሳካ ሁኔታ ተረጋግጧል!*\n\n" +
+              "አሁን ሁሉንም ጥያቄዎች እና የAI ጥያቄ መመለሻውን ያለገደብ መጠቀም ይችላሉ።";
+            await sendMsg(chatId, doneMsg, mainMenu);
+            return new Response("OK");
+          }
+        } catch (e) {}
+      }
+
+      if (text && !text.startsWith("/")) {
+        if (!user.paid && user.freeUsed >= 5) {
+          const limitMsg =
+            "⚠️ *የነፃ 5 ጥያቄ ዕድልዎን ጨርሰዋል!*\n\n" +
+            "ሙሉ አገልግሎቱን ለመክፈት *100 ብር* ይፈጽሙ፦\n\n" +
+            PAYMENT_INFO;
+          await sendMsg(chatId, limitMsg, mainMenu);
+          return new Response("OK");
+        }
+
+        if (!user.paid) {
+          user.freeUsed += 1;
+          await saveUser(chatId, user);
+        }
+
+        try {
+          const aiPrompt =
+            "You are an expert Ethiopian Grade 12 Entrance Exam tutor. Solve any math or science formulas step-by-step clearly. Do NOT use dollar signs ($) or LaTeX formatting unless referring to money in Economics. If multiple choice (A,B,C,D), explain why the right answer is correct AND why each wrong option is wrong. Question: " +
+            text;
+          const ans = await askGemini(aiPrompt);
+          const cleanAns = ans ? ans.replace(/\*\*/g, "*").replace(/\$/g, "") : "";
+          const reply =
+            cleanAns || "ይቅርታ፣ ጥያቄውን መመለስ አልቻልኩም። እንደገና ይሞክሩ።";
+          const homeBtn = [[{ text: "🏠 ዋና ማውጫ", callback_data: "home" }]];
+          await sendMsg(chatId, reply, homeBtn);
+        } catch (err) {
+          await sendMsg(chatId, "⚠️ የAI ስህተት፦ " + err.message);
+        }
+        return new Response("OK");
+      }
+    }
+
+if (update.callback_query) {
       const cq = update.callback_query;
       const chatId = cq.message.chat.id;
       const data = cq.data;
