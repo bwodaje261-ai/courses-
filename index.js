@@ -392,16 +392,19 @@ if (data.startsWith("yr_") || data === "next_q") {
           !user.selectedYear || user.selectedYear === "ALL"
             ? yrs[Math.floor(Math.random() * yrs.length)]
             : user.selectedYear;
-
-        try {
-          const q = await generateQuestion(sub, yr);
+      try {
+          const q = await generateQuestion(sub, yr, user.askedQuestions || []);
           user.qNum += 1;
           if (!user.paid) user.freeUsed += 1;
           user.currentAnswer = q.answer.trim().toUpperCase();
           user.currentExp = q.explanation;
+          if (!user.askedQuestions) user.askedQuestions = [];
+          user.askedQuestions.push(q.question.slice(0, 80));
+          if (user.askedQuestions.length > 30) {
+            user.askedQuestions.shift();
+          }
           await saveUser(chatId, user);
-
-          const qText =
+        const qText =
             "📌 *ጥያቄ #" + user.qNum + "* | " +
             "📚 *" + sub + "* (" + yr + " ዓ/ም)\n\n" +
             q.question + "\n\n" +
