@@ -215,3 +215,137 @@ async function generateQuestion(sub, year) {
           user.freeUsed += 1;
           await saveUser(chatId, user);
         }
+
+      try {
+          const aiPrompt =
+            "You are an expert Ethiopian Grade 12 Entrance Exam tutor. Solve any math or science formulas step-by-step clearly. Do NOT use dollar signs ($) or LaTeX formatting unless referring to money in Economics. If multiple choice (A,B,C,D), explain why the right answer is correct AND why each wrong option is wrong. Question: " +
+            text;
+          const ans = await askGemini(aiPrompt);
+          const cleanAns = ans ? ans.replace(/\*\*/g, "*").replace(/\$/g, "") : "";
+          const reply =
+            cleanAns || "ይቅርታ፣ ጥያቄውን መመለስ አልቻልኩም። እንደገና ይሞክሩ።";
+          const homeBtn = [[{ text: "🏠 ዋና ማውጫ", callback_data: "home" }]];
+          await sendMsg(chatId, reply, homeBtn);
+        } catch (err) {
+          await sendMsg(chatId, "⚠️ የAI ስህተት፦ " + err.message);
+        }
+        return new Response("OK");
+      }
+    }
+
+if (update.callback_query) {
+      const cq = update.callback_query;
+      const chatId = cq.message.chat.id;
+      const data = cq.data;
+      const user = await getUser(chatId);
+
+      await fetch(TG_URL + "/answerCallbackQuery", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ callback_query_id: cq.id })
+      });
+
+      const homeKb = [[{ text: "🏠 ዋና ማውጫ", callback_data: "home" }]];
+
+      if (data === "home") {
+        await sendMsg(chatId, "🏠 *ዋና ማውጫ* — የሚፈልጉትን ይምረጡ፦", mainMenu);
+        return new Response("OK");
+      }
+
+      if (data === "pay_info") {
+        await sendMsg(chatId, PAYMENT_INFO, homeKb);
+        return new Response("OK");
+      }
+
+      if (data === "stats") {
+        const total = (await env.BOT_KV.get("total_users")) || "1";
+        await sendMsg(
+          chatId,
+          "👥 *ጠቅላላ ተጠቃሚዎች፦* " + total + " ተማሪዎች",
+          homeKb
+        );
+        return new Response("OK");
+      }
+
+      if (data === "my_score") {
+        const pct =
+          user.qNum > 0 ? Math.round((user.correct / user.qNum) * 100) : 0;
+        const scoreMsg =
+          "📊 *የእርስዎ የልምምድ ውጤት*\n\n" +
+          "✅ ትክክለኛ መልሶች፦ *" + user.correct + "*\n" +
+          "📝 ጠቅላላ ጥያቄዎች፦ *" + user.qNum + "*\n" +
+          "🏆 አጠቃላይ ውጤት፦ *" + pct + "%*";
+        const scoreKb = [
+          [{ text: "➡️ ቀጥል (Next)", callback_data: "next_q" }],
+          [{ text: "📚 Subject / ዓ/ም ቀይር", callback_data: "start_exam" }],
+          [{ text: "🏠 ዋና ማውጫ", callback_data: "home" }]
+        ];
+        await sendMsg(chatId, scoreMsg, scoreKb);
+        return new Response("OK");
+      }
+
+      if (data === "start_exam") {
+        const subKb = [
+          [
+            { text: "🧬 Biology", callback_data: "sub_Biology" },
+            { text: "🧪 Chemistry", callback_data: "sub_Chemistry" }
+          ],
+          [
+            { text: "⚛️ Physics", callback_data: "sub_Physics" },
+            { text: "📐 Mathematics", callback_data: "sub_Mathematics" }
+          ],
+          [
+            { text: "📖 English", callback_data: "sub_English" },
+            { text: "🧠 Aptitude", callback_data: "sub_Aptitude" }
+          ],
+          [
+            { text: "🌍 Geography", callback_data: "sub_Geography" },
+            { text: "🏛️ History", callback_data: "sub_History" }
+          ],
+          [
+            { text: "💰 Economics", callback_data: "sub_Economics" },
+            { text: "🏠 ዋና ማውጫ", callback_data: "home" }
+          ]
+        ];
+        await sendMsg(chatId, "📚 *1. የትምህርት አይነት (Subject) ይምረጡ፦*", subKb);
+        return new Response("OK");
+      }
+
+      if (data.startsWith("sub_")) {
+        user.selectedSubject = data.replace("sub_", "");
+        await saveUser(chatId, user);
+
+        const yrKb = [
+          [
+            { text: "2008 ዓ/ም", callback_data: "yr_2008" },
+            { text: "2009 ዓ/ም", callback_data: "yr_2009" },
+            { text: "2010 ዓ/ም", callback_data: "yr_2010" }
+          ],
+          [
+            { text: "2011 ዓ/ም", callback_data: "yr_2011" },
+            { text: "2012 ዓ/ም", callback_data: "yr_2012" },
+            { text: "2013 ዓ/ም", callback_data: "yr_2013" }
+          ],
+          [
+            { text: "2014 ዓ/ም", callback_data: "yr_2014" },
+            { text: "2015 ዓ/ም", callback_data: "yr_2015" },
+            { text: "2016 ዓ/ም", callback_data: "yr_2016" }
+          ],
+          [
+            { text: "2017 ዓ/ም", callback_data: "yr_2017" },
+            { text: "2018 ዓ/ም", callback_data: "yr_2018" },
+            { text: "🎲 ሁሉም (Random)", callback_data: "yr_ALL" }
+          ],
+          [
+            { text: "⬅️ Subject ቀይር", callback_data: "start_exam" },
+            { text: "🏠 ዋና ማውጫ", callback_data: "home" }
+          ]
+        ];
+        await sendMsg(
+          chatId,
+          "📅 *2. ለ " + user.selectedSubject + " ዓመተ ምህረት (ዓ/ም) ይምረጡ፦*",
+          yrKb
+        );
+        return new Response("OK");
+      }
+  
