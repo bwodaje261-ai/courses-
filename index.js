@@ -112,11 +112,40 @@ export default {
       return data.candidates?.[0]?.content?.parts?.[0]?.text || "";
     }
 
-   async function generateQuestion(sub, year, askedList = []) {
+   function formatTextbook(str) {
+      if (!str) return "";
+      const sup = {
+        "0": "⁰", "1": "¹", "2": "²", "3": "³", "4": "⁴",
+        "5": "⁵", "6": "⁶", "7": "⁷", "8": "⁸", "9": "⁹",
+        "+": "⁺", "-": "⁻", "=": "⁼", "(": "⁽", ")": "⁾",
+        "n": "ⁿ", "x": "ˣ", "y": "ʸ", "a": "ᵃ", "b": "ᵇ", "c": "ᶜ", "i": "ⁱ"
+      };
+      const sub = {
+        "0": "₀", "1": "₁", "2": "₂", "3": "₃", "4": "₄",
+        "5": "₅", "6": "₆", "7": "₇", "8": "₈", "9": "₉",
+        "+": "₊", "-": "₋", "=": "₌", "(": "₍", ")": "₎",
+        "a": "ₐ", "e": "ₑ", "o": "ₒ", "x": "ₓ", "n": "ₙ"
+      };
+      return str
+        .replace(/\^\{([0-9+\-=()nxyabci]+)\}/g, (_, m) =>
+          m.split("").map((c) => sup[c] || c).join("")
+        )
+        .replace(/\^([0-9+\-=()nxyabci]+)/g, (_, m) =>
+          m.split("").map((c) => sup[c] || c).join("")
+        )
+        .replace(/_\{([0-9+\-=()aeoxn]+)\}/g, (_, m) =>
+          m.split("").map((c) => sub[c] || c).join("")
+        )
+        .replace(/_([0-9+\-=()aeoxn]+)/g, (_, m) =>
+          m.split("").map((c) => sub[c] || c).join("")
+        );
+    }
+
+    async function generateQuestion(sub, year, askedList = []) {
       const noDollarRule =
         sub === "Economics"
           ? "Only use $ for money/currency amounts, never for math formulas."
-          : "NEVER use dollar signs ($) or LaTeX formatting. Write chemistry orbitals as plain letters like S, P, 1s2 (not $1s^2$) and math functions as f(x) (not $f(x)$).";
+          : "NEVER use dollar signs ($), caret (^), or underscore (_). Write textbook Unicode superscripts and subscripts like x², x³, eˣ, 1s², H₂O, CO₂.";
 
       const avoidText =
         askedList.length > 0
@@ -134,7 +163,7 @@ export default {
         noDollarRule +
         avoidText +
         " Return ONLY valid JSON:\n" +
-        '{"question":"...","A":"...","B":"...","C":"...","D":"...","answer":"A","explanation":"Solve any formula or calculation step-by-step clearly. Explain why the right answer is correct AND why each of the other 3 options is wrong."}';
+        '{"question":"...","A":"...","B":"...","C":"...","D":"...","answer":"A","explanation":"Solve any formula or calculation step-by-step clearly using textbook Unicode superscripts (x², x³, eˣ). Explain why the right answer is correct AND why each of the other 3 options is wrong."}';
 
       let parsed;
       try {
@@ -147,17 +176,22 @@ export default {
         parsed = JSON.parse(match[0]);
       }
 
-      if (sub !== "Economics") {
-        parsed.question = parsed.question.replace(/\$/g, "");
-        parsed.A = parsed.A.replace(/\$/g, "");
-        parsed.B = parsed.B.replace(/\$/g, "");
-        parsed.C = parsed.C.replace(/\$/g, "");
-        parsed.D = parsed.D.replace(/\$/g, "");
-        parsed.explanation = parsed.explanation.replace(/\$/g, "");
-      }
+      const cleanField = (val) => {
+        let out = formatTextbook(val || "");
+        if (sub !== "Economics") out = out.replace(/\$/g, "");
+        return out;
+      };
+
+      parsed.question = cleanField(parsed.question);
+      parsed.A = cleanField(parsed.A);
+      parsed.B = cleanField(parsed.B);
+      parsed.C = cleanField(parsed.C);
+      parsed.D = cleanField(parsed.D);
+      parsed.explanation = cleanField(parsed.explanation);
+
       return parsed;
     }
- 
+
     async function verifyReceipt(text, hasPhoto) {
       if (hasPhoto) return true;
       const prompt =
