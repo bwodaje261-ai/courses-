@@ -265,7 +265,15 @@ export default {
             "You are an expert Ethiopian Grade 12 Entrance Exam tutor. Solve any math or science formulas step-by-step clearly. Do NOT use dollar signs ($) or LaTeX formatting unless referring to money in Economics. If multiple choice (A,B,C,D), explain why the right answer is correct AND why each wrong option is wrong. Question: " +
             text;
           const ans = await askGemini(aiPrompt);
-          const cleanAns = ans ? ans.replace(/\*\*/g, "*").replace(/\$/g, "") : "";
+        
+         const cleanAns = ans
+            ? formatTextbook(
+                ans
+                  .replace(/\*\*/g, "*")
+                  .replace(/\$/g, "")
+              )
+            : "";
+  
           const reply =
             cleanAns || "ይቅርታ፣ ጥያቄውን መመለስ አልቻልኩም። እንደገና ይሞክሩ።";
           const homeBtn = [[{ text: "🏠 ዋና ማውጫ", callback_data: "home" }]];
