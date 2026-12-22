@@ -112,19 +112,27 @@ export default {
       return data.candidates?.[0]?.content?.parts?.[0]?.text || "";
     }
 
-async function generateQuestion(sub, year) {
+   async function generateQuestion(sub, year, askedList = []) {
       const noDollarRule =
         sub === "Economics"
           ? "Only use $ for money/currency amounts, never for math formulas."
           : "NEVER use dollar signs ($) or LaTeX formatting. Write chemistry orbitals as plain letters like S, P, 1s2 (not $1s^2$) and math functions as f(x) (not $f(x)$).";
 
+      const avoidText =
+        askedList.length > 0
+          ? " IMPORTANT: Do NOT repeat or rephrase any of these previously asked questions. Pick a completely different topic/chapter: [" +
+            askedList.join(" | ") +
+            "]."
+          : "";
+
       const prompt =
-        "Generate 1 authentic Ethiopian Grade 12 Entrance Exam MCQ for " +
+        "Generate 1 authentic, unique Ethiopian Grade 12 Entrance Exam MCQ for " +
         sub +
         " specifically from the " +
         year +
         " E.C. Ethiopian National Exam. " +
         noDollarRule +
+        avoidText +
         " Return ONLY valid JSON:\n" +
         '{"question":"...","A":"...","B":"...","C":"...","D":"...","answer":"A","explanation":"Solve any formula or calculation step-by-step clearly. Explain why the right answer is correct AND why each of the other 3 options is wrong."}';
 
@@ -149,7 +157,7 @@ async function generateQuestion(sub, year) {
       }
       return parsed;
     }
-
+ 
     async function verifyReceipt(text, hasPhoto) {
       if (hasPhoto) return true;
       const prompt =
