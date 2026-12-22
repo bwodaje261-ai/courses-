@@ -26,7 +26,7 @@ export default {
       "*የደረሰኙን ፎቶ* ወይም *የትራንዛክሽን ቁጥሩን* " +
       "እዚህ ይላኩ። ሲስተሙ ወዲያውኑ ይከፍትልዎታል!";
 
-    async function getUser(chatId) {
+      async function getUser(chatId) {
       const key = "user_" + chatId;
       let user = await env.BOT_KV.get(key, { type: "json" });
       if (!user) {
@@ -38,13 +38,15 @@ export default {
           currentAnswer: "",
           currentExp: "",
           selectedSubject: "",
-          selectedYear: ""
+          selectedYear: "",
+          askedQuestions: []
         };
         await env.BOT_KV.put(key, JSON.stringify(user));
         const rawTotal = await env.BOT_KV.get("total_users");
         const total = parseInt(rawTotal || "0");
         await env.BOT_KV.put("total_users", (total + 1).toString());
       }
+      if (!user.askedQuestions) user.askedQuestions = [];
       if (
         String(chatId).trim() === "8874739322" ||
         (ADMIN_ID && String(chatId).trim() === String(ADMIN_ID).trim())
