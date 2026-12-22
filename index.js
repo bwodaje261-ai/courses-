@@ -176,9 +176,15 @@ export default {
         parsed = JSON.parse(match[0]);
       }
 
+      if (Array.isArray(parsed)) {
+        parsed = parsed[0] || {};
+      }
+
       const cleanField = (val) => {
-        let out = formatTextbook(val || "");
-        if (sub !== "Economics") out = out.replace(/\$/g, "");
+        let out = formatTextbook(String(val || ""));
+        if (sub !== "Economics") {
+          out = out.replace(/\$/g, "");
+        }
         return out;
       };
 
@@ -187,12 +193,13 @@ export default {
       parsed.B = cleanField(parsed.B);
       parsed.C = cleanField(parsed.C);
       parsed.D = cleanField(parsed.D);
+      parsed.answer = String(parsed.answer || "A");
       parsed.explanation = cleanField(parsed.explanation);
 
       return parsed;
     }
 
-    async function verifyReceipt(text, hasPhoto) {
+  async function verifyReceipt(text, hasPhoto) {
       if (hasPhoto) return true;
       const prompt =
         "Is this a valid Ethiopian bank or Telebirr payment receipt for at least 100 ETB (Telebirr, CBE, BOA, Berhan Wodaje, TXN ID)? Reply ONLY YES or NO. Text: " +
