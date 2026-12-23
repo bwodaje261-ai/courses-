@@ -17,12 +17,12 @@ export default {
       "/v1beta/models/gemini-3.5-flash-lite:generateContent?key=" +
       GEMINI_KEY;
     const PAYMENT_INFO =
-      "💳 *የክፍያ አማራጮች (100 ብር ብቻ)*\n\n" +
+      "💳 *የክፍያ አማራጮች (50 ብር ብቻ)*\n\n" +
       "በ *Telebirr*: 0907075069\n" +
       "በ *CBE*: 1000220905784\n" +
       "በ *BOA*: 150033519\n" +
       "👤 *ስም*: Berhan Wodaje\n\n" +
-      "📌 *ማሳሰቢያ*: *100 ብር* ከከፈሉ በኋላ " +
+      "📌 *ማሳሰቢያ*: *50 ብር* ከከፈሉ በኋላ " +
       "*የደረሰኙን ፎቶ* ወይም *የትራንዛክሽን ቁጥሩን* " +
       "እዚህ ይላኩ። ሲስተሙ ወዲያውኑ ይከፍትልዎታል!";
 
@@ -90,7 +90,7 @@ export default {
         { text: "📊 ውጤቴን አሳይ (%)", callback_data: "my_score" },
         { text: "👥 የተጠቃሚ ብዛት", callback_data: "stats" }
       ],
-      [{ text: "💳 ክፍያ መፈጸሚያ & መክፈቻ (100 ብር)", callback_data: "pay_info" }]
+      [{ text: "💳 ክፍያ መፈጸሚያ & መክፈቻ (50 ብር)", callback_data: "pay_info" }]
     ];
 
     async function askGemini(promptText, isJson = false) {
@@ -202,7 +202,7 @@ export default {
   async function verifyReceipt(text, hasPhoto) {
       if (hasPhoto) return true;
       const prompt =
-        "Is this a valid Ethiopian bank or Telebirr payment receipt for at least 100 ETB (Telebirr, CBE, BOA, Berhan Wodaje, TXN ID)? Reply ONLY YES or NO. Text: " +
+        "Is this a valid Ethiopian bank or Telebirr payment receipt for at least 50 ETB (Telebirr, CBE, BOA, Berhan Wodaje, TXN ID)? Reply ONLY YES or NO. Text: " +
         text;
       const reply = await askGemini(prompt);
       return reply.toUpperCase().includes("YES");
@@ -238,7 +238,7 @@ export default {
             if (ADMIN_ID) {
               const info = hasPhoto ? "የደረሰኝ ፎቶ" : text;
               const alert =
-                "💰 አዲስ 100 ብር ክፍያ ተፈጽሟል!\n" +
+                "💰 አዲስ 50 ብር ክፍያ ተፈጽሟል!\n" +
                 "ተጠቃሚ ID: " + chatId + "\n" +
                 "መረጃ: " + info;
               await sendMsg(ADMIN_ID, alert);
@@ -256,7 +256,7 @@ export default {
         if (!user.paid && user.freeUsed >= 5) {
           const limitMsg =
             "⚠️ *የነፃ 5 ጥያቄ ዕድልዎን ጨርሰዋል!*\n\n" +
-            "ሙሉ አገልግሎቱን ለመክፈት *100 ብር* ይፈጽሙ፦\n\n" +
+            "ሙሉ አገልግሎቱን ለመክፈት *50 ብር* ይፈጽሙ፦\n\n" +
             PAYMENT_INFO;
           await sendMsg(chatId, limitMsg, mainMenu);
           return new Response("OK");
@@ -426,7 +426,7 @@ if (data.startsWith("yr_") || data === "next_q") {
         if (!user.paid && user.freeUsed >= 5) {
           const stopMsg =
             "⚠️ *የ5 ነፃ ጥያቄ ዕድልዎን ጨርሰዋል!*\n\n" +
-            "ለመቀጠል *100 ብር* ይፈጽሙ፦\n\n" +
+            "ለመቀጠል *50 ብር* ይፈጽሙ፦\n\n" +
             PAYMENT_INFO;
           await sendMsg(chatId, stopMsg, mainMenu);
           return new Response("OK");
